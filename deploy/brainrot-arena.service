@@ -1,0 +1,18 @@
+[Unit]
+Description=BRAINROT ARENA - Unhinged Multi-Agent AI Debate Sandbox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/brainrot-arena
+Environment=NODE_ENV=production
+ExecStart=/opt/brainrot-arena/node_modules/.bin/tsx /opt/brainrot-arena/server/index.ts
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=brainrot-arena
+
+[Install]
+WantedBy=multi-user.target
