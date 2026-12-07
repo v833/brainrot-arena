@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#140c24"/>
+      <stop offset="50%" stop-color="#0a0a12"/>
+      <stop offset="100%" stop-color="#081620"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="50%" stop-color="#d946ef"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#d946ef"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#bgGrad)" stroke="url(#ringGrad)" stroke-width="8"/>
+  <path d="M44 92 C44 64 68 50 96 54 C112 56 120 70 116 88 L104 128 L112 152 C102 162 84 166 66 160 L44 176 L52 148 C46 134 44 114 44 92 Z"
+        fill="#f43f5e" fill-opacity="0.25" stroke="#f43f5e" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M212 92 C212 64 188 50 160 54 C144 56 136 70 140 88 L152 128 L144 152 C154 162 172 166 190 160 L212 176 L204 148 C210 134 212 114 212 92 Z"
+        fill="#06b6d4" fill-opacity="0.25" stroke="#06b6d4" stroke-width="8" stroke-linejoin="round"/>
+  <polygon points="138,34 104,126 130,126 114,224 158,110 132,110"
+           fill="url(#boltGrad)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+</svg>

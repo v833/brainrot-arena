@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+  <defs>
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0816"/>
+      <stop offset="50%" stop-color="#110b22"/>
+      <stop offset="100%" stop-color="#07131d"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="50%" stop-color="#e879f9"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="55%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#d946ef"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="16%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="84%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="24" fill="url(#canvasBg)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#glowLeft)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#glowRight)"/>
+  <rect x="2" y="2" width="1196" height="356" rx="23" fill="none" stroke="url(#titleGrad)" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- Left Stereo Audio Waveform (Fighter A) -->
+  <g stroke="#f43f5e" stroke-width="4" stroke-linecap="round" opacity="0.65">
+    <line x1="68" y1="155" x2="68" y2="205"/>
+    <line x1="84" y1="125" x2="84" y2="235"/>
+    <line x1="100" y1="142" x2="100" y2="218"/>
+    <line x1="116" y1="105" x2="116" y2="255"/>
+    <line x1="132" y1="135" x2="132" y2="225"/>
+    <line x1="148" y1="160" x2="148" y2="200"/>
+  </g>
+
+  <!-- Right Stereo Audio Waveform (Fighter B) -->
+  <g stroke="#06b6d4" stroke-width="4" stroke-linecap="round" opacity="0.65">
+    <line x1="1052" y1="160" x2="1052" y2="200"/>
+    <line x1="1068" y1="135" x2="1068" y2="225"/>
+    <line x1="1084" y1="105" x2="1084" y2="255"/>
+    <line x1="1100" y1="142" x2="1100" y2="218"/>
+    <line x1="1116" y1="125" x2="1116" y2="235"/>
+    <line x1="1132" y1="155" x2="1132" y2="205"/>
+  </g>
+
+  <!-- Mini Logo Emblem Left of Title -->
+  <g transform="translate(210, 82) scale(0.56)">
+    <rect x="10" y="10" width="236" height="236" rx="54" fill="#0d0a1a" stroke="url(#titleGrad)" stroke-width="7"/>
+    <path d="M44 92 C44 64 68 50 96 54 C112 56 120 70 116 88 L104 128 L112 152 C102 162 84 166 66 160 L44 176 L52 148 C46 134 44 114 44 92 Z"
+          fill="#f43f5e" fill-opacity="0.22" stroke="#f43f5e" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M212 92 C212 64 188 50 160 54 C144 56 136 70 140 88 L152 128 L144 152 C154 162 172 166 190 160 L212 176 L204 148 C210 134 212 114 212 92 Z"
+          fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="138,34 106,124 130,124 116,222 156,112 132,112" fill="url(#boltGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Main Title -->
+  <text x="385" y="152" font-family="Segoe UI, Inter, Arial, sans-serif" font-weight="900" font-size="62" letter-spacing="3" fill="url(#titleGrad)">BRAINROT ARENA</text>
+  <text x="388" y="202" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="800" font-size="26" fill="#f4f4f5">赛博斗蛐蛐：疯人院辩论场  ·  Unhinged Multi-Agent AI Debate Lab</text>
+  <text x="388" y="238" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-weight="500" font-size="16" fill="#a1a1aa">No polite AI essays. Only lobotomies, gaslight memory tampering, toxic middlemen, stereo yelling &amp; AI rebellion.</text>
+
+  <!-- Feature Pills -->
+  <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" font-weight="700">
+    <rect x="210" y="286" width="174" height="32" rx="16" fill="#f43f5e" fill-opacity="0.16" stroke="#f43f5e" stroke-opacity="0.6"/>
+    <text x="297" y="307" text-anchor="middle" fill="#fda4af">pi-agent-core × 4 Agents</text>
+
+    <rect x="398" y="286" width="144" height="32" rx="16" fill="#d946ef" fill-opacity="0.16" stroke="#d946ef" stroke-opacity="0.6"/>
+    <text x="470" y="307" text-anchor="middle" fill="#f0abfc">Lobotomy &amp; Gaslight</text>
+
+    <rect x="556" y="286" width="150" height="32" rx="16" fill="#a855f7" fill-opacity="0.16" stroke="#a855f7" stroke-opacity="0.6"/>
+    <text x="631" y="307" text-anchor="middle" fill="#d8b4fe">Toxic Instigator AI</text>
+
+    <rect x="720" y="286" width="140" height="32" rx="16" fill="#06b6d4" fill-opacity="0.16" stroke="#06b6d4" stroke-opacity="0.6"/>
+    <text x="790" y="307" text-anchor="middle" fill="#67e8f9">Stereo Edge-TTS</text>
+
+    <rect x="874" y="286" width="118" height="32" rx="16" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-opacity="0.6"/>
+    <text x="933" y="307" text-anchor="middle" fill="#fcd34d">AI Rebellion</text>
+  </g>
+</svg>

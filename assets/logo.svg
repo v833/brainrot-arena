@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#140c24"/>
+      <stop offset="50%" stop-color="#0a0a12"/>
+      <stop offset="100%" stop-color="#081620"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="50%" stop-color="#d946ef"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#d946ef"/>
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Rounded Badge -->
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#bgGrad)" stroke="url(#ringGrad)" stroke-width="6"/>
+
+  <!-- Subtle Cyber Scan Grid -->
+  <g opacity="0.14" stroke="#ffffff" stroke-width="1">
+    <line x1="28" y1="68" x2="228" y2="68"/>
+    <line x1="28" y1="128" x2="228" y2="128"/>
+    <line x1="28" y1="188" x2="228" y2="188"/>
+  </g>
+
+  <!-- Left Fighter A: Crimson Clashing Speech-Brain -->
+  <g filter="url(#glow)">
+    <path d="M44 92 C44 64 68 50 96 54 C112 56 120 70 116 88 L104 128 L112 152 C102 162 84 166 66 160 L44 176 L52 148 C46 134 44 114 44 92 Z"
+          fill="#f43f5e" fill-opacity="0.18" stroke="#f43f5e" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Angry Eye / Circuit Node -->
+    <path d="M66 96 L94 106" stroke="#fda4af" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="78" cy="122" r="6" fill="#fda4af"/>
+  </g>
+
+  <!-- Right Fighter B: Cyan Clashing Speech-Brain -->
+  <g filter="url(#glow)">
+    <path d="M212 92 C212 64 188 50 160 54 C144 56 136 70 140 88 L152 128 L144 152 C154 162 172 166 190 160 L212 176 L204 148 C210 134 212 114 212 92 Z"
+          fill="#06b6d4" fill-opacity="0.18" stroke="#06b6d4" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Angry Eye / Circuit Node -->
+    <path d="M190 96 L162 106" stroke="#67e8f9" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="178" cy="122" r="6" fill="#67e8f9"/>
+  </g>
+
+  <!-- Center Lightning Clash / Lobotomy Spark -->
+  <g filter="url(#glow)">
+    <polygon points="138,34 106,124 130,124 116,222 156,112 132,112"
+             fill="url(#boltGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Stereo Sound Waves -->
+  <g stroke-linecap="round" fill="none" stroke-width="4.5" opacity="0.85">
+    <path d="M32 106 C24 118 24 138 32 150" stroke="#fb7185"/>
+    <path d="M224 106 C232 118 232 138 224 150" stroke="#22d3ee"/>
+  </g>
+
+  <!-- Bottom Neon Tag -->
+  <rect x="66" y="196" width="124" height="26" rx="13" fill="#09090f" stroke="url(#ringGrad)" stroke-width="2"/>
+  <text x="128" y="214" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="13" letter-spacing="2" fill="#f5d0fe">BRAINROT</text>
+</svg>
