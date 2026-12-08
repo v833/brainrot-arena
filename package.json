@@ -9,7 +9,8 @@
     "dev:web": "vite",
     "build": "tsc --noEmit && vite build",
     "start": "tsx server/index.ts",
-    "test:engine": "tsx server/verify-engine.ts"
+    "test:engine": "tsx server/verify-engine.ts",
+    "test:voice": "tsx --test src/utils/voice-player.test.ts server/tts-service.test.ts"
   },
   "dependencies": {
     "@mariozechner/pi-agent-core": "^0.73.0",

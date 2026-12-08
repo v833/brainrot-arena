@@ -71,40 +71,44 @@ class TtsService {
       synthesisTimeoutMs: 18_000,
     });
 
-    await tts.setMetadata(voiceId, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-
-    const prosody: { rate?: string; pitch?: string } = {};
-    if (rate) prosody.rate = rate;
-    if (pitch) prosody.pitch = pitch;
-
-    const { audioStream } = tts.toStream(
-      text,
-      Object.keys(prosody).length > 0 ? prosody : undefined,
-    );
-
-    const chunks: Buffer[] = [];
-    const done = new Promise<void>((resolve, reject) => {
-      audioStream.on("data", (chunk: Buffer) => chunks.push(Buffer.from(chunk)));
-      audioStream.on("end", () => resolve());
-      audioStream.on("error", reject);
-    });
-
+    let timeout: NodeJS.Timeout | undefined;
     try {
+      await tts.setMetadata(voiceId, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+
+      const prosody: { rate?: string; pitch?: string } = {};
+      if (rate) prosody.rate = rate;
+      if (pitch) prosody.pitch = pitch;
+
+      const { audioStream } = tts.toStream(
+        text,
+        Object.keys(prosody).length > 0 ? prosody : undefined,
+      );
+
+      const chunks: Buffer[] = [];
+      const done = new Promise<void>((resolve, reject) => {
+        audioStream.on("data", (chunk: Buffer) => chunks.push(Buffer.from(chunk)));
+        audioStream.on("end", () => resolve());
+        audioStream.on("error", reject);
+      });
+
       await Promise.race([
         done,
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("Edge-TTS synthesis timeout (15s)")), 15_000),
-        ),
+        new Promise<never>((_, reject) => {
+          timeout = setTimeout(
+            () => reject(new Error("Edge-TTS synthesis timeout (15s)")),
+            15_000,
+          );
+        }),
       ]);
+      return Buffer.concat(chunks);
     } finally {
+      clearTimeout(timeout);
       try {
         tts.close();
       } catch {
         // ignore close errors
       }
     }
-
-    return Buffer.concat(chunks);
   }
 
   async synthesize(opts: {
@@ -125,20 +129,21 @@ class TtsService {
       .digest("hex")
       .slice(0, 24);
 
-    const mp3File = path.join(TTS_CACHE_DIR, `${key}.mp3`);
-    if (fs.existsSync(mp3File)) {
-      return { url: `/static/tts/${key}.mp3`, voiceId };
-    }
-
     const pending = this.inflight.get(key);
     if (pending) return pending;
 
+    const mp3File = path.join(TTS_CACHE_DIR, `${key}.mp3`);
     const job = (async (): Promise<SpeechResult> => {
+      const cached = await fs.promises.access(mp3File).then(() => true, () => false);
+      if (cached) {
+        return { url: `/static/tts/${key}.mp3`, voiceId };
+      }
+
       const audio = await this.gate.run(() =>
         this.synthesizeEdge(cleanText, voiceId, rate || undefined, pitch || undefined),
       );
       if (audio.length > 0) {
-        fs.writeFileSync(mp3File, audio);
+        await fs.promises.writeFile(mp3File, audio);
         return { url: `/static/tts/${key}.mp3`, voiceId };
       }
       return { voiceId };

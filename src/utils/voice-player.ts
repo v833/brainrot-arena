@@ -1,5 +1,7 @@
 import type { FighterState } from "../../shared/types";
 
+const MAX_CACHED_AUDIO_URLS = 128;
+
 export interface VoiceQueueItem {
   key: string;
   text: string;
@@ -37,10 +39,12 @@ export function computeFighterVoiceParams(fighter: FighterState): {
 export class ArenaVoicePlayer {
   private audioCtx: AudioContext | null = null;
   private readonly urlCache = new Map<string, Promise<string | null>>();
-  private readonly activeAudios = new Set<HTMLAudioElement>();
+  private readonly activeAudios = new Map<HTMLAudioElement, () => void>();
   private readonly playingKeys = new Set<string>();
   private readonly queue: VoiceQueueItem[] = [];
-  private isDraining = false;
+  private generation = 0;
+  private drainingGeneration: number | null = null;
+  private disposed = false;
   private onPlayingChange?: (keys: Set<string>) => void;
 
   setListener(cb: (keys: Set<string>) => void) {
@@ -76,7 +80,7 @@ export class ArenaVoicePlayer {
     const cached = this.urlCache.get(cacheKey);
     if (cached) return cached;
 
-    const job = fetch("/api/speech", {
+    const job: Promise<string | null> = fetch("/api/speech", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
@@ -86,21 +90,33 @@ export class ArenaVoicePlayer {
         const data = (await res.json()) as { url?: string };
         return data.url || null;
       })
-      .catch(() => null);
+      .catch(() => null)
+      .then((url) => {
+        if (!url && this.urlCache.get(cacheKey) === job) {
+          this.urlCache.delete(cacheKey);
+        }
+        return url;
+      });
 
     this.urlCache.set(cacheKey, job);
+    if (this.urlCache.size > MAX_CACHED_AUDIO_URLS) {
+      this.urlCache.delete(this.urlCache.keys().next().value!);
+    }
     return job;
   }
 
-  private createPannedAudio(url: string, pan: number): HTMLAudioElement {
+  private createPannedAudio(url: string, pan: number) {
     const audio = new Audio(url);
+    const nodes: AudioNode[] = [];
     audio.crossOrigin = "anonymous";
     audio.preload = "auto";
     const ctx = this.ensureContext();
     if (ctx && typeof ctx.createStereoPanner === "function") {
       try {
         const src = ctx.createMediaElementSource(audio);
+        nodes.push(src);
         const panner = ctx.createStereoPanner();
+        nodes.push(panner);
         panner.pan.value = Math.max(-1, Math.min(1, pan));
         src.connect(panner);
         panner.connect(ctx.destination);
@@ -108,39 +124,61 @@ export class ArenaVoicePlayer {
         // fallback to direct output
       }
     }
-    return audio;
+    return { audio, disconnect: () => nodes.forEach((node) => node.disconnect()) };
   }
 
-  private async playSimpleAudio(
+  private playAudio(
     key: string,
     url: string,
     pan: number,
-  ): Promise<void> {
-    const audio = this.createPannedAudio(url, pan);
-    this.activeAudios.add(audio);
-    this.playingKeys.add(key);
-    this.notify();
+    interrupt?: VoiceQueueItem["interrupt"],
+  ): Promise<boolean> {
+    const { audio, disconnect } = this.createPannedAudio(url, pan);
 
-    await new Promise<void>((resolve) => {
-      let done = false;
-      const cleanup = () => {
-        if (done) return;
-        done = true;
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const finish = (wasCut = false) => {
+        if (settled) return;
+        settled = true;
+        audio.removeEventListener("ended", onEnd);
+        audio.removeEventListener("error", onEnd);
+        audio.removeEventListener("pause", onEnd);
+        audio.removeEventListener("timeupdate", onTime);
         this.activeAudios.delete(audio);
         this.playingKeys.delete(key);
+        disconnect();
         this.notify();
-        resolve();
+        resolve(wasCut);
       };
-      audio.addEventListener("ended", cleanup, { once: true });
-      audio.addEventListener("error", cleanup, { once: true });
-      audio.addEventListener("pause", () => {
-        if (audio.ended || audio.currentTime === 0) cleanup();
+      const onEnd = () => finish();
+      const onTime = () => {
+        if (
+          interrupt &&
+          Number.isFinite(audio.duration) &&
+          audio.duration > 1.2 &&
+          audio.currentTime >= audio.duration * interrupt.cutRatio
+        ) {
+          finish(true);
+          audio.pause();
+          interrupt.onCut?.();
+        }
+      };
+
+      this.activeAudios.set(audio, () => {
+        finish();
+        audio.pause();
       });
-      audio.play().catch(cleanup);
+      this.playingKeys.add(key);
+      audio.addEventListener("ended", onEnd);
+      audio.addEventListener("error", onEnd);
+      audio.addEventListener("pause", onEnd);
+      if (interrupt) audio.addEventListener("timeupdate", onTime);
+      this.notify();
+      audio.play().catch(onEnd);
     });
   }
 
-  private async playOne(item: VoiceQueueItem): Promise<void> {
+  private async playOne(item: VoiceQueueItem, generation: number): Promise<void> {
     const [mainUrl, interruptUrl] = await Promise.all([
       this.fetchAudioUrl({
         text: item.text,
@@ -156,81 +194,40 @@ export class ArenaVoicePlayer {
         : Promise.resolve(null),
     ]);
 
-    if (!mainUrl) return;
+    // A stopped request may finish synthesis later, but must never resume playback.
+    if (!mainUrl || generation !== this.generation) return;
 
-    // Standard full playback when no mid-speech interrupt
-    if (!item.interrupt || !interruptUrl) {
-      await this.playSimpleAudio(item.key, mainUrl, item.pan);
-      return;
-    }
+    const wasCut = await this.playAudio(
+      item.key,
+      mainUrl,
+      item.pan,
+      interruptUrl ? item.interrupt : undefined,
+    );
 
-    // TRUE MID-SPEECH INTERRUPT: cut main audio at cutRatio and blast opponent in opposite ear!
-    const audio = this.createPannedAudio(mainUrl, item.pan);
-    this.activeAudios.add(audio);
-    this.playingKeys.add(item.key);
-    this.notify();
-
-    let wasCut = false;
-    await new Promise<void>((resolve) => {
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        this.activeAudios.delete(audio);
-        this.playingKeys.delete(item.key);
-        this.notify();
-        resolve();
-      };
-
-      const onTime = () => {
-        if (
-          !wasCut &&
-          Number.isFinite(audio.duration) &&
-          audio.duration > 1.2 &&
-          audio.currentTime >= audio.duration * item.interrupt!.cutRatio
-        ) {
-          wasCut = true;
-          audio.pause();
-          item.interrupt?.onCut?.();
-          finish();
-        }
-      };
-
-      audio.addEventListener("timeupdate", onTime);
-      audio.addEventListener("ended", finish, { once: true });
-      audio.addEventListener("error", finish, { once: true });
-      // 外部 stopAll() 会 pause 音频：必须结算，否则队列永久卡死
-      audio.addEventListener("pause", () => {
-        if (!wasCut) finish();
-      });
-      audio.play().catch(finish);
-    });
-
-    if (wasCut && item.interrupt) {
-      await this.playSimpleAudio(
-        item.interrupt.key,
-        interruptUrl,
-        item.interrupt.pan,
-      );
+    if (wasCut && item.interrupt && interruptUrl && generation === this.generation) {
+      await this.playAudio(item.interrupt.key, interruptUrl, item.interrupt.pan);
     }
   }
 
   private async drainQueue() {
-    if (this.isDraining) return;
-    this.isDraining = true;
+    const generation = this.generation;
+    if (this.drainingGeneration === generation) return;
+    this.drainingGeneration = generation;
     try {
-      while (this.queue.length > 0) {
+      while (generation === this.generation && this.queue.length > 0) {
         const next = this.queue.shift();
         if (!next) break;
-        await this.playOne(next);
+        await this.playOne(next, generation);
       }
     } finally {
-      this.isDraining = false;
+      if (this.drainingGeneration === generation) {
+        this.drainingGeneration = null;
+      }
     }
   }
 
   enqueue(item: VoiceQueueItem, overlap = false) {
-    if (!item.text.trim()) return;
+    if (this.disposed || !item.text.trim()) return;
     void this.fetchAudioUrl({
       text: item.text,
       voiceId: item.voiceId,
@@ -238,7 +235,7 @@ export class ArenaVoicePlayer {
     });
 
     if (overlap) {
-      void this.playOne(item);
+      void this.playOne(item, this.generation);
       return;
     }
     this.queue.push(item);
@@ -246,27 +243,24 @@ export class ArenaVoicePlayer {
   }
 
   playNow(item: VoiceQueueItem) {
+    if (this.disposed || !item.text.trim()) return;
     this.stopAll();
-    void this.playOne(item);
+    void this.playOne(item, this.generation);
   }
 
   stopAll() {
+    this.generation++;
     this.queue.length = 0;
-    for (const audio of this.activeAudios) {
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-      } catch {
-        // ignore
-      }
-    }
-    this.activeAudios.clear();
+    for (const stop of this.activeAudios.values()) stop();
     this.playingKeys.clear();
     this.notify();
   }
 
   dispose() {
+    this.disposed = true;
     this.stopAll();
+    this.urlCache.clear();
+    this.onPlayingChange = undefined;
     if (this.audioCtx) {
       void this.audioCtx.close().catch(() => {});
       this.audioCtx = null;
